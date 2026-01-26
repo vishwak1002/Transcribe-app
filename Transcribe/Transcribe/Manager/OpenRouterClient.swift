@@ -26,7 +26,7 @@ class OpenRouterClient {
         guard let url = URL(string: "\(baseURL)/api/chat") else {
             throw OpenRouterError.invalidURL
         }
-        
+        print("the base url is \(baseURL)")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
