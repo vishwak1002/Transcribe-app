@@ -6,7 +6,7 @@
 //
 
 
-
+import Foundation
 struct ChatRequest: Codable {
     let content: String
     let model: String?

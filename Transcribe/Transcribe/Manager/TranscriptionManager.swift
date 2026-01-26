@@ -44,7 +44,7 @@ class TranscriptionManager: ObservableObject {
 
     func setUpKeyBoardShortcuts() {
         KeyboardShortcuts.onKeyDown(for: .startTranscribing) { [weak self] in
-            print("Hotkey Pressed!")
+//            print("Hotkey Pressed!")
             guard let self = self else { return }
             self.isRecording = true
             self.tempURL = try? self.recorder.startRecording()
@@ -70,7 +70,3 @@ class TranscriptionManager: ObservableObject {
 }
 
 
-
-extension KeyboardShortcuts.Name {
-    static let startTranscribing = Self("startTranscribing")
-}

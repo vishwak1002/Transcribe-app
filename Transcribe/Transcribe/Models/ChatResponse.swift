@@ -6,6 +6,7 @@
 //
 
 
+import Foundation
 struct ChatResponse: Codable {
     let content: String
 }

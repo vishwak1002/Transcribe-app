@@ -6,6 +6,8 @@
 //
 
 
+import SwiftUI
+
 struct VisualEffectView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()

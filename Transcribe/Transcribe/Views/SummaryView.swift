@@ -6,10 +6,11 @@
 //
 
 
+import SwiftUI
 
 // 4. The UI Components
 struct SummaryView: View {
-    @ObservedObject var manager: OverlayManager
+    @ObservedObject var manager: SummarisationManager
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -17,7 +18,7 @@ struct SummaryView: View {
                 Label("AI Insight", systemImage: "sparkles")
                     .font(.system(size: 12, weight: .bold))
                 Spacer()
-                Button(action: { NSApp.keyWindow?.orderOut(nil) }) {
+                Button(action: {manager.closePanel() }) {
                     Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
                 }.buttonStyle(.plain)
             }
@@ -39,32 +40,4 @@ struct SummaryView: View {
     }
 }
 
-struct ShimmerLines: View {
-    @State private var opacity = 0.3
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(0..<3) { i in
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.gray.opacity(opacity))
-                    .frame(height: 12)
-                    .frame(width: i == 2 ? 200 : nil)
-            }
-        }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
-                opacity = 0.6
-            }
-        }
-    }
-}
 
-struct VisualEffectView: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        return view
-    }
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
-}

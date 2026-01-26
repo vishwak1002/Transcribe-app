@@ -5,10 +5,10 @@
 //  Created by Karnati Vishwasai on 26/01/26.
 //
 
-
-
+import Foundation
 
 class OpenRouterClient {
+    static let shared = OpenRouterClient()
     private let baseURL: String
     private let session: URLSession
     

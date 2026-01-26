@@ -1,3 +1,11 @@
+//
+//  ShimmerLines.swift
+//  Transcribe
+//
+//  Created by Karnati Vishwasai on 26/01/26.
+//
+
+import SwiftUI
 
 struct ShimmerLines: View {
     @State private var opacity = 0.3

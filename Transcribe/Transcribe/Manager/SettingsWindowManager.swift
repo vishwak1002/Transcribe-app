@@ -6,6 +6,8 @@
 //
 
 
+import AppKit
+import SwiftUI
 
 class SettingsWindowManager {
     static let shared = SettingsWindowManager()
