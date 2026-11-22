@@ -37,19 +37,17 @@ class Transcriber {
         pipe = try await WhisperKit()
     }
     
-    func processAudio(url: URL) async -> String {
-        do {
-            // Ensure model is loaded
-            try await loadModel()
-            
-            guard let pipe = pipe else {
-                return "Error: Model not loaded"
-            }
-            
-            let result = try await pipe.transcribe(audioPath: url.path)
-            return result[0].text ?? ""
-        } catch {
-            return "Error: \(error.localizedDescription)"
+    func processAudio(url: URL) async throws -> String {
+        // Ensure model is loaded
+        try await loadModel()
+
+        guard let pipe = pipe else {
+            throw NSError(domain: "Transcribe", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "The transcription model is not loaded."
+            ])
         }
+
+        let result = try await pipe.transcribe(audioPath: url.path)
+        return result.map(\.text).joined(separator: " ")
     }
 }

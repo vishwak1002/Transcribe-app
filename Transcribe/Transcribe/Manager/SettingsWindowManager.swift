@@ -27,7 +27,7 @@ class SettingsWindowManager {
         let contentView = SettingsScreen()
         let hostingController = NSHostingController(rootView: contentView)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 500, height: 250),
+            contentRect: NSRect(x: 0, y: 0, width: 500, height: 410),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false

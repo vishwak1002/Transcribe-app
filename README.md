@@ -58,6 +58,30 @@ The project uses Swift Package Manager. Dependencies are automatically resolved:
 - Open settings from the menu bar: Click the microphone icon → "Settings..." (or press ⌘,)
 - Customize your recording keyboard shortcut
 - The shortcut can be any key combination you prefer
+- **Microphone**: Select your AirPods explicitly, or choose **System Default** to follow the current macOS input on each recording. The choice is saved across launches.
+- **Reduce background noise**: Enabled by default. Uses Apple's native voice processing before transcription. Changes apply to the next recording. If the microphone does not support voice processing, turn this off and try again; the app reports the failure instead of silently disabling it.
+
+### AirPods and noisy surroundings
+
+1. Connect your AirPods to the Mac and open the app's **Settings**.
+2. Set **Microphone** to your AirPods. A Bluetooth output connection alone does not select their microphone.
+3. Leave **Reduce background noise** enabled, hold the recording shortcut, speak, and release it.
+4. If recording fails, open the menu bar icon to read the error. Allow microphone access under **System Settings → Privacy & Security → Microphone** if requested, then hold the shortcut again.
+
+The recorder creates a fresh audio engine for every recording and uses the microphone's current format. If a device disconnects or its audio configuration changes during recording, that recording is discarded with an error; reconnect and record again. An explicitly selected, disconnected microphone never silently falls back to the laptop microphone.
+
+Noise reduction can reduce background sound, but cannot guarantee that other people's speech will be excluded. For best results, wear both AirPods and speak close to their microphones.
+
+#### Hardware verification
+
+- Record twice with AirPods selected and verify both transcriptions.
+- Switch between the Mac microphone and AirPods between recordings.
+- With **System Default** selected, change the macOS input and record again.
+- Disconnect AirPods during a recording: verify the app reports an interruption, then reconnect and retry.
+- Disconnect AirPods before recording: verify the app reports the unavailable microphone and does not use the laptop microphone.
+- Compare noise reduction on and off in the same noisy room.
+
+These checks require connected AirPods. Automated tests cover device UID resolution, disconnected-device rejection, permission gating, and repeated stopping without an active recording; they do not verify microphone audio or noise suppression quality.
 
 ## Project Structure
 
@@ -80,7 +104,7 @@ MacTranscriber/
 
 ## How It Works
 
-1. **Audio Recording**: Uses `AVAudioEngine` to capture audio from the default input device
+1. **Audio Recording**: Uses a fresh `AVAudioEngine` to capture the chosen microphone, with optional native voice processing
 2. **Model Loading**: WhisperKit model is loaded once at app startup for optimal performance
 3. **Transcription**: Audio is processed through WhisperKit's transcription pipeline
 4. **Text Injection**: Transcribed text is injected into the active application using:
@@ -103,7 +127,9 @@ The app requires the following permissions:
 
 ### App won't record audio
 - Check microphone permissions in System Settings
-- Ensure a microphone is connected and selected as the default input device
+- Ensure a microphone is connected and selected in the app's Settings, or choose System Default and select an input in macOS Sound settings
+- Open the menu bar icon for recording errors. Reconnect AirPods if the microphone connection changed
+- If noise reduction cannot start on the selected device, turn off Reduce background noise in Settings and try again
 
 ### Text not being injected
 - Enable Accessibility permissions for MacTranscriber
