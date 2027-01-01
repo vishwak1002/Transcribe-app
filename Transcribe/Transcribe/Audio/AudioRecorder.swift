@@ -16,7 +16,7 @@ class AudioRecorder: ObservableObject {
     private var audioFile: AVAudioFile?
 
     func startRecording() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("input.wav")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("transcribe-\(UUID().uuidString).wav")
         let inputNode = audioEngine.inputNode
         
         let inputFormat = inputNode.outputFormat(forBus: 0)
@@ -27,7 +27,14 @@ class AudioRecorder: ObservableObject {
             try? self.audioFile?.write(from: buffer)
         }
         audioEngine.prepare()
-        try audioEngine.start()
+        do {
+            try audioEngine.start()
+        } catch {
+            inputNode.removeTap(onBus: 0)
+            audioFile = nil
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
         return url
     }
 
