@@ -3,7 +3,6 @@ import Combine
 import KeyboardShortcuts
 import AppKit
 
-
 @main
 struct TranscribeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -31,9 +30,9 @@ struct TranscribeApp: App {
             }
             .keyboardShortcut(",", modifiers: .command)
             Divider()
-            Button("Quit") { 
+            Button("Quit") {
 
-                NSApplication.shared.terminate(nil) 
+                NSApplication.shared.terminate(nil)
             }
         } label: {
             HStack {
@@ -57,4 +56,3 @@ struct TranscribeApp: App {
         }
     }
 }
-

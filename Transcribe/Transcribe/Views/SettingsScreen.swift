@@ -5,8 +5,6 @@
 //  Created by Karnati Vishwasai on 26/01/26.
 //
 
-
-
 import SwiftUI
 import KeyboardShortcuts
 
@@ -71,7 +69,7 @@ struct SettingsScreen: View {
                 }
 
                 KeyboardShortcuts.Recorder("Recording Shortcut:", name: .startTranscribing)
-                KeyboardShortcuts.Recorder("Summarise Text Shortcut:" , name: .summarizeText)
+                KeyboardShortcuts.Recorder("Summarise Text Shortcut:", name: .summarizeText)
             }
             .formStyle(.grouped)
         }

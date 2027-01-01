@@ -17,7 +17,7 @@ struct TinyASRTests {
     @Test func wordJoiningSpacesBetweenWords() {
         let words = [
             TinyASRWord(text: "Hello,", start: 0.0, end: 0.3, join: nil),
-            TinyASRWord(text: "world", start: 0.3, end: 0.6, join: nil),
+            TinyASRWord(text: "world", start: 0.3, end: 0.6, join: nil)
         ]
         #expect(TinyASREngine.join(words: words) == "Hello, world")
     }
@@ -28,7 +28,7 @@ struct TinyASRTests {
         let words = [
             TinyASRWord(text: "First", start: 0.0, end: 0.3, join: nil),
             TinyASRWord(text: "\n\n", start: 0.3, end: 0.3, join: true),
-            TinyASRWord(text: "Second", start: 0.4, end: 0.7, join: nil),
+            TinyASRWord(text: "Second", start: 0.4, end: 0.7, join: nil)
         ]
         #expect(TinyASREngine.join(words: words) == "First\n\n Second")
     }
@@ -39,11 +39,13 @@ struct TinyASRTests {
 
     @Test func gunzipRoundtrip() throws {
         // gzip.compress(b"TinyASR model store gunzip roundtrip test payload. " * 40, mtime=0)
-        let base64 = "H4sIAAAAAAAA/wvJzKt0DA5SyM1PSc1RKC7JL0pVSC/Nq8osUCjKL81LKSkCskpSi0sUChIrc/ITU/QUQka1jGoZ1TKqZVTLqJZRLUNTCwDFWZ1t+AcAAA=="
+        let base64 =
+            "H4sIAAAAAAAA/wvJzKt0DA5SyM1PSc1RKC7JL0pVSC/Nq8osUCjKL81LKSkCskpSi0sU" +
+            "ChIrc/ITU/QUQka1jGoZ1TKqZVTLqJZRLUNTCwDFWZ1t+AcAAA=="
         let gzipped = try #require(Data(base64Encoded: base64))
         let expected = String(repeating: "TinyASR model store gunzip roundtrip test payload. ", count: 40)
         let unpacked = try TinyASRModelStore.gunzip(gzipped)
-        #expect(String(decoding: unpacked, as: UTF8.self) == expected)
+        #expect(String(bytes: unpacked, encoding: .utf8) == expected)
     }
 
     @Test func gunzipRejectsEmptyInput() {
@@ -82,7 +84,7 @@ struct TinyASRTests {
         let manifest: [(model: String, version: Int)] = [
             ("https://hf/models/en.tzf.gz", 10),
             ("https://hf/models/en.tzf.gz", 11),   // needs a newer library
-            ("https://hf/models/other.tzf.gz", 12),
+            ("https://hf/models/other.tzf.gz", 12)
         ]
 
         // Library v10: must use v10, NOT throw on the newer v11 entry.
@@ -96,7 +98,7 @@ struct TinyASRTests {
         let fallback = URL(string: "https://example.com/fallback.tzf.gz")!
         let manifest: [(model: String, version: Int)] = [
             ("https://hf/models/v9/en.tzf.gz", 9),
-            ("https://hf/models/v10/en.tzf.gz", 10),
+            ("https://hf/models/v10/en.tzf.gz", 10)
         ]
         let url = try TinyASRModelStore.resolveURL(
             for: "en.tzf.gz", manifest: manifest, libraryVersion: 10, fallback: fallback
@@ -107,7 +109,7 @@ struct TinyASRTests {
     @Test func manifestThrowsWhenNoVersionIsUsable() {
         let fallback = URL(string: "https://example.com/fallback.tzf.gz")!
         let manifest: [(model: String, version: Int)] = [
-            ("https://hf/models/en.tzf.gz", 11),
+            ("https://hf/models/en.tzf.gz", 11)
         ]
         #expect(throws: TinyASRModelStoreError.self) {
             _ = try TinyASRModelStore.resolveURL(

@@ -91,9 +91,8 @@ class TranscriptionManager: ObservableObject {
             self.loadedEngine = engine
             self.loadedPackID = pack.id
             self.loadedLanguage = language
-            modelLog.info(
-                "Model loaded (engine=\(engine.rawValue, privacy: .public), pack=\(pack.id, privacy: .public), language=\(language, privacy: .public))"
-            )
+            let loadedSummary = "engine=\(engine.rawValue) pack=\(pack.id) language=\(language)"
+            modelLog.info("Model loaded (\(loadedSummary, privacy: .public))")
         } catch {
             guard generation == setupGeneration else { return }
             // Drop the previous engine so a failed switch cannot keep
@@ -109,11 +108,12 @@ class TranscriptionManager: ObservableObject {
         }
     }
 
-
     func setUpKeyBoardShortcuts() {
         KeyboardShortcuts.onKeyDown(for: .startTranscribing) { [weak self] in
             guard let self = self else { return }
-            hotkeyLog.info("keyDown received (recording=\(self.isRecording, privacy: .public) processing=\(self.isProcessing, privacy: .public) loading=\(self.isLoadingModel, privacy: .public) model=\(self.transcriber != nil, privacy: .public))")
+            let state = "recording=\(self.isRecording) processing=\(self.isProcessing) "
+                + "loading=\(self.isLoadingModel) model=\(self.transcriber != nil)"
+            hotkeyLog.info("keyDown: \(state, privacy: .public)")
             guard !self.isRecording, !self.isProcessing,
                   !self.isLoadingModel, self.transcriber != nil else { return }
             do {
@@ -132,7 +132,8 @@ class TranscriptionManager: ObservableObject {
 
         KeyboardShortcuts.onKeyUp(for: .startTranscribing) { [weak self] in
             guard let self = self else { return }
-            hotkeyLog.info("keyUp received (recording=\(self.isRecording, privacy: .public) hasURL=\(self.tempURL != nil, privacy: .public))")
+            let state = "recording=\(self.isRecording) hasURL=\(self.tempURL != nil)"
+            hotkeyLog.info("keyUp: \(state, privacy: .public)")
             guard self.isRecording, let url = self.tempURL else { return }
             self.isRecording = false
             self.tempURL = nil
@@ -157,5 +158,3 @@ class TranscriptionManager: ObservableObject {
         }
     }
 }
-
-
