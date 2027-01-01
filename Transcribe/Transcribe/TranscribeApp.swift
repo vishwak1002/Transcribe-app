@@ -24,6 +24,8 @@ struct TranscribeApp: App {
                 Button("Retry") {
                     Task { await transcriptionManager.setupModel() }
                 }
+            } else if let error = transcriptionManager.recordingError {
+                Text("Could not start recording: \(error)")
             }
             Button("Settings...") {
                 SettingsWindowManager.shared.openSettings()
@@ -44,8 +46,9 @@ struct TranscribeApp: App {
                     // Spinning icon for transcribing / loading the model
                     Image(systemName: "waveform.and.mic")
                         .symbolEffect(.variableColor.iterative.reversing)
-                } else if transcriptionManager.modelLoadError != nil {
-                    // Model unavailable — the menu explains why
+                } else if transcriptionManager.modelLoadError != nil
+                            || transcriptionManager.recordingError != nil {
+                    // Unavailable — the menu explains why
                     Image(systemName: "mic.slash.fill")
                         .foregroundStyle(.orange)
                 } else {

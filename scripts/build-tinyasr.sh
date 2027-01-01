@@ -21,6 +21,13 @@ SRC="${TINYASR_SRC:-$HOME/Developer/tinyasr-upstream}"
 
 command -v cargo >/dev/null 2>&1 || { echo "error: cargo not found — install Rust from https://rustup.rs" >&2; exit 1; }
 
+# Release builds are universal (ARCHS = "arm64 x86_64"), and the app links
+# this archive unconditionally, so ship both slices or Release fails to link.
+TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
+for t in "${TARGETS[@]}"; do
+  rustup target add "$t" >/dev/null 2>&1 || true
+done
+
 if [ ! -d "$SRC/.git" ]; then
   # Blobless + sparse: upstream is ~2 GB because it bundles every model.
   git clone --filter=blob:none --no-checkout \
@@ -34,12 +41,16 @@ git -C "$SRC" fetch --quiet origin "$COMMIT"
 git -C "$SRC" checkout --quiet "$COMMIT"
 echo "Building tinyasr at $(git -C "$SRC" rev-parse --short HEAD)"
 
-cargo build --release --features c-api \
-  --manifest-path "$SRC/Cargo.toml" --target aarch64-apple-darwin
+SLICES=()
+for t in "${TARGETS[@]}"; do
+  cargo build --release --features c-api \
+    --manifest-path "$SRC/Cargo.toml" --target "$t"
+  SLICES+=("$SRC/target/$t/release/libtinyasr.a")
+done
 
 DEST="$ROOT/Transcribe/Vendor/TinyASR"
 mkdir -p "$DEST"
-cp "$SRC/target/aarch64-apple-darwin/release/libtinyasr.a" "$DEST/libtinyasr.a"
+lipo -create -output "$DEST/libtinyasr.a" "${SLICES[@]}"
 strip -S "$DEST/libtinyasr.a"
 cp "$SRC/include/tinyasr.h" "$DEST/tinyasr.h"
 

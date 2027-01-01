@@ -23,6 +23,9 @@ class TranscriptionManager: ObservableObject {
     /// Set when the last model load failed, so the menu bar shows it instead
     /// of silently keeping an older model (or none) active.
     @Published var modelLoadError: String?
+    /// Set when startRecording() failed (e.g. microphone denied), so the menu
+    /// can explain why nothing was recorded.
+    @Published var recordingError: String?
 
     let recorder = AudioRecorder()
     var transcriber: Transcriber? // Optional, so we can track loading
@@ -35,6 +38,10 @@ class TranscriptionManager: ObservableObject {
     /// Incremented per setupModel() call; a stale (slower, older) load must
     /// not overwrite the transcriber of a newer request when it finishes.
     private var setupGeneration = 0
+    /// The configuration currently loaded or being loaded — the *requested*
+    /// one, which can differ from the last successful load while a switch is
+    /// in flight.
+    private var requestedConfiguration: String?
 
     /// The one manager for the process.
     ///
@@ -60,15 +67,21 @@ class TranscriptionManager: ObservableObject {
             .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
             .sink { [weak self] _ in
                 guard let self else { return }
-                let pack = RecognitionEngine.currentPack
-                let needsReload = RecognitionEngine.current != self.loadedEngine
-                    || pack.id != self.loadedPackID
-                    || RecognitionEngine.currentLanguage(for: pack) != self.loadedLanguage
-                guard needsReload else { return }
+                let signature = Self.configurationSignature()
+                // Compare against the *requested* configuration, not just the
+                // last successful one: reverting A -> B -> A while B is still
+                // loading must not be skipped, or B would become active while
+                // Settings shows A.
+                guard signature != self.requestedConfiguration else { return }
                 Task { await self.setupModel() }
             }
 
         setUpKeyBoardShortcuts()
+    }
+
+    private static func configurationSignature() -> String {
+        let pack = RecognitionEngine.currentPack
+        return "\(RecognitionEngine.current.rawValue)|\(pack.id)|\(RecognitionEngine.currentLanguage(for: pack))"
     }
 
     func setupModel() async {
@@ -80,6 +93,7 @@ class TranscriptionManager: ObservableObject {
         let language = RecognitionEngine.currentLanguage(for: pack)
         self.isLoadingModel = true
         self.modelLoadError = nil
+        self.requestedConfiguration = Self.configurationSignature()
         let transcriber = Transcriber(engine: engine, pack: pack, language: language)
         do {
             try await transcriber.loadModel()
@@ -96,8 +110,15 @@ class TranscriptionManager: ObservableObject {
         } catch {
             guard generation == setupGeneration else { return }
             // Drop the previous engine so a failed switch cannot keep
-            // transcribing in the old pack/language without saying so.
+            // transcribing in the old pack/language without saying so. Clear
+            // the loaded markers too, otherwise re-selecting the previously
+            // working configuration looks "already loaded" and never retries,
+            // leaving the hotkey disabled.
             self.transcriber = nil
+            self.loadedEngine = nil
+            self.loadedPackID = nil
+            self.loadedLanguage = nil
+            self.requestedConfiguration = nil
             self.modelLoadError = error.localizedDescription
             modelLog.error(
                 "Error loading model: \(error.localizedDescription, privacy: .public)"
@@ -119,6 +140,7 @@ class TranscriptionManager: ObservableObject {
             do {
                 self.tempURL = try self.recorder.startRecording()
                 self.isRecording = true
+                self.recordingError = nil
             } catch {
                 // e.g. microphone permission denied — surface it instead of
                 // showing the recording icon and silently dropping the dictation.
@@ -127,6 +149,7 @@ class TranscriptionManager: ObservableObject {
                 )
                 self.tempURL = nil
                 self.isRecording = false
+                self.recordingError = error.localizedDescription
             }
         }
 

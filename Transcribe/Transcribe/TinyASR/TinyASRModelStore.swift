@@ -155,6 +155,10 @@ actor TinyASRModelStore {
         if isUsable(destination) {
             return destination
         }
+        // A zero-byte file left by an earlier failed run is not usable, and
+        // moveItem below refuses to overwrite an existing file — so every
+        // retry would fail at the same place. Drop it first.
+        try? FileManager.default.removeItem(at: destination)
 
         let (gzData, response) = try await URLSession.shared.data(from: gzURL)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
